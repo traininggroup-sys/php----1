@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ar">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>اختبار إلكتروني</title>
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        direction: rtl;
+        font-weight: 900;
+        user-select: none;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      #login-container {
+        max-width: 400px;
+        margin: 100px auto;
+        padding: 30px;
+        background-color: #ffffff;
+        border: 2px solid #007bff;
+        border-radius: 15px;
+        box-shadow: 0 5px 25px rgba(0, 123, 255, 0.2);
+        text-align: center;
+      }
+
+      label {
+        font-size: 18px;
+        font-weight: 900;
+        display: block;
+      }
+
+      input {
+        padding: 10px;
+        margin-bottom: 20px;
+      }
+
+      button {
+        padding: 12px;
+        font-size: 18px;
+        font-weight: 900;
+        background: #007bff;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      #timer {
+        color: red;
+        font-size: 20px;
+        font-weight: bold;
+      }
+
+      #next-button {
+        margin-top: 20px;
+        background-color: #585b5f;
+      }
+
+      ul {
+        list-style: none;
+        padding: 0;
+      }
+
+      ul li {
+        background: #f0f4f8;
+        padding: 10px;
+        margin-bottom: 15px;
+        border-radius: 6px;
+      }
+
+      .correct-answer {
+        color: green;
+      }
+
+      .wrong-answer {
+        color: red;
+      }
+      #login-container {
+        max-width: 400px;
+        margin: 100px auto;
+        padding: 30px;
+        background-color: #ffffff;
+        border: 2px solid #007bff;
+        border-radius: 15px;
+        box-shadow: 0 5px 25px rgba(0, 123, 255, 0.2);
+        text-align: center;
+        transition: all 0.3s ease-in-out;
+      }
+      #login-container label {
+        display: block;
+        font-size: 18px;
+        color: #333;
+        margin-bottom: 8px;
+        text-align: right;
+      }
+      #login-container input {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 20px;
+        font-size: 16px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        box-sizing: border-box;
+      }
+      #dkhol {
+        width: 100%;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h2>التدريب علي اختبارات الجهاز المركزي</h2>
+
+    <div id="login-container">
+      <label for="password">🔒 أدخل كلمة المرور:</label>
+      <input id="password" type="password" placeholder="مثال: 12345678" />
+      <label for="duration">⏳ حدد مدة الاختبار (بالدقائق):</label>
+      <input id="duration" type="number" value="5" min="1" />
+      <button onclick="checkPassword()" id="dkhol">🚀 دخول</button>
+    </div>
+
+    <div id="quiz" class="hidden">
+      <div id="timer"></div>
+      <div id="question-info"></div>
+
+      <form id="quizForm">
+        <div id="question-container"></div>
+        <button id="next-button" type="button" onclick="nextQuestion(event)">
+          التالي
+        </button>
+      </form>
+    </div>
+
+    <div id="result" class="hidden"></div>
+
+    <script>
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          const nextBtn = document.getElementById("next-button");
+          if (nextBtn && !nextBtn.classList.contains("hidden")) {
+            nextBtn.click();
+          }
+        }
+      });
+
+      const questions = [
+        {
+          question: "لغة PHP هي:",
+          options: [
+            "لغة ترميز",
+            "لغة برمجة عالية المستوى",
+            "نظام تشغيل",
+            "برنامج تصميم",
+          ],
+          answer: "لغة برمجة عالية المستوى",
+          explanation:
+            "PHP تُعد لغة برمجة عالية المستوى تُستخدم في تطوير مواقع الويب.",
+        },
+        {
+          question: "اختصار PHP يشير إلى:",
+          options: [
+            "Personal Home Page",
+            "Private Home Program",
+            "Preprocessor Hypertext",
+            "Hypertext Preprocessor",
+          ],
+          answer: "Hypertext Preprocessor",
+          explanation:
+            "PHP هي اختصار لـ Hypertext Preprocessor وهي لغة برمجة تُستخدم في تطوير تطبيقات الويب.",
+        },
+        {
+          question: "تُستخدم لغة PHP في:",
+          options: [
+            "تصميم الصور",
+            "إنشاء برامج سطح المكتب",
+            "تطوير تطبيقات الويب",
+            "تشغيل الأجهزة",
+          ],
+          answer: "تطوير تطبيقات الويب",
+          explanation:
+            "PHP تُستخدم بشكل أساسي في برمجة وتطوير تطبيقات ومواقع الويب.",
+        },
+        {
+          question: "يتم تنفيذ كود PHP على:",
+          options: [
+            "جهاز المستخدم (Client)",
+            "المتصفح",
+            "الخادم (Server)",
+            "نظام التشغيل",
+          ],
+          answer: "الخادم (Server)",
+          explanation:
+            "كود PHP يتم تنفيذه على الخادم ثم تُرسل النتيجة إلى المتصفح.",
+        },
+        {
+          question: "امتداد ملف PHP هو:",
+          options: [".html", ".css", ".php", ".js"],
+          answer: ".php",
+          explanation: "الامتداد الرسمي لملفات لغة PHP هو .php.",
+        },
+        {
+          question: "أي من التالي يُستخدم لطباعة نص في PHP؟",
+          options: ["print()", "echo", "write", "show"],
+          answer: "echo",
+          explanation: "echo تُستخدم لطباعة النصوص والمخرجات في PHP.",
+        },
+        {
+          question: "تبدأ المتغيرات في PHP بالرمز:",
+          options: ["#", "&", "$", "%"],
+          answer: "$",
+          explanation: "جميع المتغيرات في PHP يجب أن تبدأ بالرمز $.",
+        },
+        {
+          question: "PHP لغة برمجة تُستخدم في برمجة مواقع الويب.",
+          options: ["صح", "خطأ"],
+          answer: "صح",
+          explanation: "PHP تُستخدم على نطاق واسع في تطوير مواقع الويب.",
+        },
+        {
+          question: "يتم تنفيذ كود PHP داخل المتصفح مباشرة.",
+          options: ["صح", "خطأ"],
+          answer: "خطأ",
+          explanation: "كود PHP يُنفذ على الخادم وليس داخل المتصفح.",
+        },
+        {
+          question: "لغة PHP لغة مفتوحة المصدر.",
+          options: ["صح", "خطأ"],
+          answer: "صح",
+          explanation: "PHP لغة مفتوحة المصدر ويمكن استخدامها مجانًا.",
+        },
+        {
+          question: "يمكن استخدام PHP للتعامل مع قواعد البيانات.",
+          options: ["صح", "خطأ"],
+          answer: "صح",
+          explanation: "PHP تُستخدم للاتصال بقواعد البيانات مثل MySQL.",
+        },
+        {
+          question: "امتداد ملفات PHP هو .html.",
+          options: ["صح", "خطأ"],
+          answer: "خطأ",
+          explanation: "امتداد ملفات PHP الصحيح هو .php وليس .html.",
+        },
+        {
+          question: "PHP تُستخدم فقط في تصميم شكل الصفحة.",
+          options: ["صح", "خطأ"],
+          answer: "خطأ",
+          explanation: "PHP مسؤولة عن منطق البرمجة وليس تصميم الشكل فقط.",
+        },
+        {
+          question: "وظيفة الدالة echo هي:",
+          options: [
+            "قراءة البيانات من المستخدم",
+            "طباعة البيانات على الشاشة",
+            "حساب طول النص",
+            "حذف متغير",
+          ],
+          answer: "طباعة البيانات على الشاشة",
+          explanation:
+            "الدالة echo تُستخدم لعرض وطباعة البيانات على الشاشة في PHP.",
+        },
+        {
+          question: "وظيفة الدالة print هي:",
+          options: [
+            "طباعة البيانات على الشاشة",
+            "قراءة البيانات من المستخدم",
+            "حساب عدد عناصر المصفوفة",
+            "التحقق من وجود متغير",
+          ],
+          answer: "طباعة البيانات على الشاشة",
+          explanation: "print تُستخدم لطباعة البيانات على الشاشة مثل echo.",
+        },
+        {
+          question: "ما هي لغة PHP؟",
+          options: [
+            "PHP هي لغة برمجة مفتوحة المصدر.",
+            "تُستخدم PHP لتطوير مواقع ويب ديناميكية وتفاعلية.",
+            "PHP هي لغة برمجة نصية من جانب الخادم.",
+            "جميع ما ذُكر.",
+          ],
+          answer: "جميع ما ذُكر.",
+          explanation:
+            "PHP لغة برمجة مفتوحة المصدر، تُستخدم لتطوير مواقع ويب ديناميكية، وتعمل من جانب الخادم.",
+        },
+        {
+          question: "أيٌّ من الصيغ التالية هي الصيغة الصحيحة لكتابة كود PHP؟",
+          options: ["<?php ?>", "< php >", "< ? php ?>", "<? ?>"],
+          answer: "<?php ?>",
+          explanation:
+            "كود PHP يجب أن يُكتب بين وسمَي <?php و ?> ليتم تنفيذه بشكل صحيح على الخادم.",
+        },
+        {
+          question:
+            "أيٌّ من الطرق التالية هي الطريقة الصحيحة لإضافة تعليق في كود PHP؟",
+          options: ["#", "//", "/* */", "جميع ما ذُكر"],
+          answer: "جميع ما ذُكر",
+          explanation:
+            "في PHP يمكن إضافة التعليقات باستخدام # أو // لتعليقات سطر واحد، و/* */ لتعليقات متعددة الأسطر.",
+        },
+        {
+          question: "ما هي الطريقة الصحيحة لتعريف متغير في PHP؟",
+          options: ["$3hello", "$_hello", "$this", "$5_Hello"],
+          answer: "$_hello",
+          explanation:
+            "في PHP، يجب أن يبدأ اسم المتغير بالرمز $ متبوع بحرف أو underscore (_) وليس رقمًا. لذا $_hello صحيح.",
+        },
+        {
+          question: "أي من خوادم الويب التالية مطلوب لتشغيل سكربت PHP؟",
+          options: ["أباتشي وPHP", "IIS", "XAMPP", "أي مما ذُكر"],
+          answer: "أي مما ذُكر",
+          explanation:
+            "يمكن تشغيل سكربتات PHP على أي خادم ويب يدعم PHP مثل أباتشي، IIS، أو من خلال حزم جاهزة مثل XAMPP.",
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+      let timeLeft;
+      let timer;
+      let userAnswers = [];
+
+      /* 🔑 الحل الأساسي */
+      function escapeHTML(text) {
+        return text
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function checkPassword() {
+        if (document.getElementById("password").value !== "5743") {
+          alert("كلمة المرور غير صحيحة");
+          return;
+        }
+
+        timeLeft = document.getElementById("duration").value * 60;
+
+        document.getElementById("login-container").classList.add("hidden");
+        document.getElementById("quiz").classList.remove("hidden");
+
+        loadQuestion();
+        startTimer();
+      }
+
+      function loadQuestion() {
+        const q = questions[currentQuestion];
+        const container = document.getElementById("question-container");
+        container.innerHTML = "";
+
+        const h2 = document.createElement("h2");
+        h2.textContent = q.question;
+        container.appendChild(h2);
+
+        q.options.forEach((opt) => {
+          const label = document.createElement("label");
+          const input = document.createElement("input");
+
+          input.type = "radio";
+          input.name = "option";
+          input.value = opt;
+
+          label.appendChild(input);
+          label.appendChild(document.createTextNode(" " + opt));
+
+          container.appendChild(label);
+        });
+
+        document.getElementById("question-info").textContent = `السؤال ${
+          currentQuestion + 1
+        } من ${questions.length}`;
+      }
+
+      function nextQuestion(e) {
+        e.preventDefault();
+
+        const selected = document.querySelector('input[name="option"]:checked');
+        if (!selected) return alert("اختاري إجابة");
+
+        userAnswers[currentQuestion] = selected.value;
+        if (selected.value === questions[currentQuestion].answer) score++;
+
+        currentQuestion++;
+        if (currentQuestion < questions.length) loadQuestion();
+        else showResults();
+      }
+
+      function showResults() {
+        clearInterval(timer);
+        document.getElementById("quiz").classList.add("hidden");
+        const result = document.getElementById("result");
+        result.classList.remove("hidden");
+        const percent = Math.round((score / questions.length) * 100);
+
+        let feedback = "";
+
+        if (percent >= 85) {
+          feedback = "ممتاز جدًا 🌟";
+        } else if (percent >= 70) {
+          feedback = "جيد جدًا 👍";
+        } else if (percent >= 50) {
+          feedback = "جيد 🙂";
+        } else {
+          feedback = "تحتاج إلى مراجعة ❌";
+        }
+
+        let review = "<h3>مراجعة الإجابات</h3><ul>";
+
+        questions.forEach((q, i) => {
+          const ua = userAnswers[i] || "لم يُجب";
+          const isCorrect = ua === q.answer;
+
+          review += `
+            <li>
+              <strong>${escapeHTML(q.question)}</strong><br>
+              إجابتك:
+              <span class="${isCorrect ? "correct-answer" : "wrong-answer"}">
+                ${escapeHTML(ua)}
+              </span><br>
+              الإجابة الصحيحة:
+              <span class="correct-answer">
+                ${escapeHTML(q.answer)}
+              </span><br>
+              التفسير: ${escapeHTML(q.explanation)}
+            </li>
+          `;
+        });
+
+        review += "</ul>";
+
+        result.innerHTML = `
+  <h2>نتيجة الاختبار</h2>
+
+  <p>
+    الدرجة: ${score} من ${questions.length}
+    <br>
+    النسبة: ${percent}%
+  </p>
+
+  <p><strong>${feedback}</strong></p>
+
+  ${review}
+
+  <button onclick="location.reload()">إعادة المحاولة</button>
+`;
+      }
+
+      function startTimer() {
+        timer = setInterval(() => {
+          timeLeft--;
+          document.getElementById("timer").textContent =
+            Math.floor(timeLeft / 60) +
+            ":" +
+            (timeLeft % 60).toString().padStart(2, "0");
+
+          if (timeLeft <= 0) {
+            clearInterval(timer);
+            showResults();
+          }
+        }, 1000);
+      }
+    </script>
+  </body>
+</html>
